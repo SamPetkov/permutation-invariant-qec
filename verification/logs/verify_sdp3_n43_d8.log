@@ -1,0 +1,25 @@
+=== Replay: lp_d8_n1_42_exact.json + sdp3_n43_d8_exact.json (python -B) ===
+=== HARDENED INDEPENDENT ZERO-FLOAT CERTIFICATE VERIFIER (__debug__=True) ===
+
+[1] LP Certificates lp_d8_n1_42_exact.json (raw SHA256=2d64cc1d5243427dfedfdd99deb802353628fc43c26c810cbc81d48209733c17):
+  ALL 42/42 exact rational LP certificates (n=1..42, d=8): VERIFIED PASS!
+  LP Corruption rejection (4/4): neg_v='negative dual v[p_1>=0] = -1/1000000' | bad_u='stationarity violated (nonzero lhs)' | swap_n='n mismatch: cert has 1, expected 42' | trunc_u='u length mismatch: 9 vs 10' -> 4/4 REJECTED PASS!
+
+[2] 3-Copy SDP Certificate sdp3_n43_d8_exact.json (raw SHA256=ce5d4bb018ed8e501fed055837d182a607af22ea9fa05da039a8c5ef60a8d28d, 1214.04s):
+  Result: PASS (obj=-4.05917541e-06, min_LDLT_pivot=1.000e-11, blocks=646/646)
+  3-Copy Corruption rejection (5/5): A='LDL^T FAILED on X_J1_p0 (pivot=-1/1000000000)' | B='negative v[0] = -1/1000000000' | C='stationarity FAILED (1452 nonzero coords)' | D='u length mismatch: 8585 vs 8586' | E='incomplete PSD block set (645/646, missing e.g. ['PTRComp_J129_p0'])' -> 5/5 REJECTED PASS!
+
+ALL INDEPENDENT ZERO-FLOAT CHECKS PASSED (2372.75s, __debug__=True)!
+
+=== Replay: lp_d8_n1_42_exact.json + sdp3_n43_d8_exact.json (python -B -O) ===
+=== HARDENED INDEPENDENT ZERO-FLOAT CERTIFICATE VERIFIER (__debug__=False) ===
+
+[1] LP Certificates lp_d8_n1_42_exact.json (raw SHA256=2d64cc1d5243427dfedfdd99deb802353628fc43c26c810cbc81d48209733c17):
+  ALL 42/42 exact rational LP certificates (n=1..42, d=8): VERIFIED PASS!
+  LP Corruption rejection (4/4): neg_v='negative dual v[p_1>=0] = -1/1000000' | bad_u='stationarity violated (nonzero lhs)' | swap_n='n mismatch: cert has 1, expected 42' | trunc_u='u length mismatch: 9 vs 10' -> 4/4 REJECTED PASS!
+
+[2] 3-Copy SDP Certificate sdp3_n43_d8_exact.json (raw SHA256=ce5d4bb018ed8e501fed055837d182a607af22ea9fa05da039a8c5ef60a8d28d, 963.34s):
+  Result: PASS (obj=-4.05917541e-06, min_LDLT_pivot=1.000e-11, blocks=646/646)
+  3-Copy Corruption rejection (5/5): A='LDL^T FAILED on X_J1_p0 (pivot=-1/1000000000)' | B='negative v[0] = -1/1000000000' | C='stationarity FAILED (1452 nonzero coords)' | D='u length mismatch: 8585 vs 8586' | E='incomplete PSD block set (645/646, missing e.g. ['PTRComp_J129_p0'])' -> 5/5 REJECTED PASS!
+
+ALL INDEPENDENT ZERO-FLOAT CHECKS PASSED (2013.37s, __debug__=False)!

@@ -1,0 +1,91 @@
+=== Replay: Exact ((28, 2, 6)) symbolic witness (python -B) ===
+  Quadratic: 230534669*t^2 + (-130414538492532)*t + (-7434675579051342801) = 0
+  Half-discriminant Delta = 5965938436294012322389010625 (> 0: True)
+  Delta = (6660225)^2 * 134493397739457
+  Unique positive real root: t = w2^2 = 617897.331493262667209, w2 = 786.064457594453643
+  w0(w2) = -1674603835616*w2**3/3940157524542399 + 3294166374136043*w2/16214640018693
+  w1(w2) = -473979279464*w2**3/14447244256655463 + 336146423269642*w2/59453680068541
+  EXACT norms match (3*||v0||^2 == ||v1_raw||^2), <v0|v1> == 0, ||v0||^2 = 2.424758e+33 > 0!
+  EXACT DIRECT LOCAL MATRIX-UNIT CHECK: ALL 273 identities for 0 <= t <= 5 == 0, AND Z^{x6} != 0 (gcd=1 with minpoly)!
+  Verifying ALL spherical tensors T^{(L)}_M for L = 0..6 (exact Q[w2]/(minpoly) arithmetic)...
+    L=0: EXACT ZERO (all 2L+1 M values!)
+    L=1: EXACT ZERO (all 2L+1 M values!)
+    L=2: EXACT ZERO (all 2L+1 M values!)
+    L=3: EXACT ZERO (all 2L+1 M values!)
+    L=4: EXACT ZERO (all 2L+1 M values!)
+    L=5: EXACT ZERO (all 2L+1 M values!)
+    L=6: 7 nonzero M-components (confirms exact d=6!)
+
+  CERTIFIED! All 108 exact spherical-tensor KL identities + 273 direct local matrix-unit identities vanish IDENTICALLY mod minpoly (4.50s)!
+  Read-only cross-check vs code_n28_d6_exact.json (raw SHA256=6be5d1a88bae41c70fe4479acfdaae99f3e6a9c6ae4330751181d336d6abf83a): PASS (file NOT modified).
+
+=== Replay: Exact ((28, 2, 6)) symbolic witness (python -B -O) ===
+  Quadratic: 230534669*t^2 + (-130414538492532)*t + (-7434675579051342801) = 0
+  Half-discriminant Delta = 5965938436294012322389010625 (> 0: True)
+  Delta = (6660225)^2 * 134493397739457
+  Unique positive real root: t = w2^2 = 617897.331493262667209, w2 = 786.064457594453643
+  w0(w2) = -1674603835616*w2**3/3940157524542399 + 3294166374136043*w2/16214640018693
+  w1(w2) = -473979279464*w2**3/14447244256655463 + 336146423269642*w2/59453680068541
+  EXACT norms match (3*||v0||^2 == ||v1_raw||^2), <v0|v1> == 0, ||v0||^2 = 2.424758e+33 > 0!
+  EXACT DIRECT LOCAL MATRIX-UNIT CHECK: ALL 273 identities for 0 <= t <= 5 == 0, AND Z^{x6} != 0 (gcd=1 with minpoly)!
+  Verifying ALL spherical tensors T^{(L)}_M for L = 0..6 (exact Q[w2]/(minpoly) arithmetic)...
+    L=0: EXACT ZERO (all 2L+1 M values!)
+    L=1: EXACT ZERO (all 2L+1 M values!)
+    L=2: EXACT ZERO (all 2L+1 M values!)
+    L=3: EXACT ZERO (all 2L+1 M values!)
+    L=4: EXACT ZERO (all 2L+1 M values!)
+    L=5: EXACT ZERO (all 2L+1 M values!)
+    L=6: 7 nonzero M-components (confirms exact d=6!)
+
+  CERTIFIED! All 108 exact spherical-tensor KL identities + 273 direct local matrix-unit identities vanish IDENTICALLY mod minpoly (4.87s)!
+  Read-only cross-check vs code_n28_d6_exact.json (raw SHA256=6be5d1a88bae41c70fe4479acfdaae99f3e6a9c6ae4330751181d336d6abf83a): PASS (file NOT modified).
+
+=== Replay: LP d=6 (n=1..25), LP d=8 (n=1..42), SDP3 (12,4), (18,5), (26,6) (python -B) ===
+=== HARDENED INDEPENDENT ZERO-FLOAT CERTIFICATE VERIFIER (__debug__=True) ===
+
+[1] LP Certificates lp_d6_n1_25_exact.json (raw SHA256=d1dd6e92241dd7fd9f837b7d7b15efc7fd606f39b702c9a48434c5f5f796880f):
+  ALL 25/25 exact rational LP certificates (n=1..25, d=6): VERIFIED PASS!
+  LP Corruption rejection (4/4): neg_v='negative dual v[p_0>=0] = -1/1000000' | bad_u='stationarity violated (nonzero lhs)' | swap_n='n mismatch: cert has 1, expected 25' | trunc_u='u length mismatch: 7 vs 8' -> 4/4 REJECTED PASS!
+
+[1] LP Certificates lp_d8_n1_42_exact.json (raw SHA256=2d64cc1d5243427dfedfdd99deb802353628fc43c26c810cbc81d48209733c17):
+  ALL 42/42 exact rational LP certificates (n=1..42, d=8): VERIFIED PASS!
+  LP Corruption rejection (4/4): neg_v='negative dual v[p_1>=0] = -1/1000000' | bad_u='stationarity violated (nonzero lhs)' | swap_n='n mismatch: cert has 1, expected 42' | trunc_u='u length mismatch: 9 vs 10' -> 4/4 REJECTED PASS!
+
+[2] 3-Copy SDP Certificate sdp3_n12_d4_exact.json (raw SHA256=cdaf964758b35ebcbf374d177c3ed4d77ac892d57c0f06a8a11018baa6d18a30, 1.80s):
+  Result: PASS (obj=-6.30407696e-03, min_LDLT_pivot=1.000e-10, blocks=182/182)
+  3-Copy Corruption rejection (5/5): A='LDL^T FAILED on X_J0_p0 (pivot=-1/1000000000)' | B='negative v[0] = -1/1000000000' | C='stationarity FAILED (127 nonzero coords)' | D='u length mismatch: 292 vs 293' | E='incomplete PSD block set (181/182, missing e.g. ['PTRComp_J36_p0'])' -> 5/5 REJECTED PASS!
+
+[2] 3-Copy SDP Certificate sdp3_n18_d5_exact.json (raw SHA256=af953c51eb71295f9c7b58e0625cb96f3e3977ffdde4d33bb8d9f79c64761730, 14.15s):
+  Result: PASS (obj=-2.76611053e-05, min_LDLT_pivot=1.000e-10, blocks=272/272)
+  3-Copy Corruption rejection (5/5): A='LDL^T FAILED on X_J0_p1 (pivot=-1/1000000000)' | B='negative v[0] = -1/1000000000' | C='stationarity FAILED (271 nonzero coords)' | D='u length mismatch: 820 vs 821' | E='incomplete PSD block set (271/272, missing e.g. ['PTRComp_J54_p0'])' -> 5/5 REJECTED PASS!
+
+[2] 3-Copy SDP Certificate sdp3_n26_d6_exact.json (raw SHA256=b25368326d977a0084f4cbf2616703def9f7e8373eb0c91b510fd2e4b47506e9, 88.30s):
+  Result: PASS (obj=-7.15219924e-06, min_LDLT_pivot=1.000e-10, blocks=392/392)
+  3-Copy Corruption rejection (5/5): A='LDL^T FAILED on X_J0_p1 (pivot=-1/1000000000)' | B='negative v[0] = -1/1000000000' | C='stationarity FAILED (547 nonzero coords)' | D='u length mismatch: 2156 vs 2157' | E='incomplete PSD block set (391/392, missing e.g. ['PTRComp_J78_p0'])' -> 5/5 REJECTED PASS!
+
+ALL INDEPENDENT ZERO-FLOAT CHECKS PASSED (219.59s, __debug__=True)!
+
+=== Replay: LP d=6 (n=1..25), LP d=8 (n=1..42), SDP3 (12,4), (18,5), (26,6) (python -B -O) ===
+=== HARDENED INDEPENDENT ZERO-FLOAT CERTIFICATE VERIFIER (__debug__=False) ===
+
+[1] LP Certificates lp_d6_n1_25_exact.json (raw SHA256=d1dd6e92241dd7fd9f837b7d7b15efc7fd606f39b702c9a48434c5f5f796880f):
+  ALL 25/25 exact rational LP certificates (n=1..25, d=6): VERIFIED PASS!
+  LP Corruption rejection (4/4): neg_v='negative dual v[p_0>=0] = -1/1000000' | bad_u='stationarity violated (nonzero lhs)' | swap_n='n mismatch: cert has 1, expected 25' | trunc_u='u length mismatch: 7 vs 8' -> 4/4 REJECTED PASS!
+
+[1] LP Certificates lp_d8_n1_42_exact.json (raw SHA256=2d64cc1d5243427dfedfdd99deb802353628fc43c26c810cbc81d48209733c17):
+  ALL 42/42 exact rational LP certificates (n=1..42, d=8): VERIFIED PASS!
+  LP Corruption rejection (4/4): neg_v='negative dual v[p_1>=0] = -1/1000000' | bad_u='stationarity violated (nonzero lhs)' | swap_n='n mismatch: cert has 1, expected 42' | trunc_u='u length mismatch: 9 vs 10' -> 4/4 REJECTED PASS!
+
+[2] 3-Copy SDP Certificate sdp3_n12_d4_exact.json (raw SHA256=cdaf964758b35ebcbf374d177c3ed4d77ac892d57c0f06a8a11018baa6d18a30, 1.74s):
+  Result: PASS (obj=-6.30407696e-03, min_LDLT_pivot=1.000e-10, blocks=182/182)
+  3-Copy Corruption rejection (5/5): A='LDL^T FAILED on X_J0_p0 (pivot=-1/1000000000)' | B='negative v[0] = -1/1000000000' | C='stationarity FAILED (127 nonzero coords)' | D='u length mismatch: 292 vs 293' | E='incomplete PSD block set (181/182, missing e.g. ['PTRComp_J36_p0'])' -> 5/5 REJECTED PASS!
+
+[2] 3-Copy SDP Certificate sdp3_n18_d5_exact.json (raw SHA256=af953c51eb71295f9c7b58e0625cb96f3e3977ffdde4d33bb8d9f79c64761730, 14.72s):
+  Result: PASS (obj=-2.76611053e-05, min_LDLT_pivot=1.000e-10, blocks=272/272)
+  3-Copy Corruption rejection (5/5): A='LDL^T FAILED on X_J0_p1 (pivot=-1/1000000000)' | B='negative v[0] = -1/1000000000' | C='stationarity FAILED (271 nonzero coords)' | D='u length mismatch: 820 vs 821' | E='incomplete PSD block set (271/272, missing e.g. ['PTRComp_J54_p0'])' -> 5/5 REJECTED PASS!
+
+[2] 3-Copy SDP Certificate sdp3_n26_d6_exact.json (raw SHA256=b25368326d977a0084f4cbf2616703def9f7e8373eb0c91b510fd2e4b47506e9, 88.52s):
+  Result: PASS (obj=-7.15219924e-06, min_LDLT_pivot=1.000e-10, blocks=392/392)
+  3-Copy Corruption rejection (5/5): A='LDL^T FAILED on X_J0_p1 (pivot=-1/1000000000)' | B='negative v[0] = -1/1000000000' | C='stationarity FAILED (547 nonzero coords)' | D='u length mismatch: 2156 vs 2157' | E='incomplete PSD block set (391/392, missing e.g. ['PTRComp_J78_p0'])' -> 5/5 REJECTED PASS!
+
+ALL INDEPENDENT ZERO-FLOAT CHECKS PASSED (223.81s, __debug__=False)!

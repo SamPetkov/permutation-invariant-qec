@@ -1,0 +1,17 @@
+=== STANDALONE UNREDUCED GMP + FE_UPWARD INTERVAL VERIFIER (__debug__=False) ===
+  [SELF-TESTS PASS] Hardware FE_UPWARD verified on 16 OpenMP threads | exact 67*{27,27,33;27,27,28} width=2.91e-17 (exact contained) | 2,000 random n=27 6j GMP-vs-q128 PASS (max_width=1.11e-16)
+  Authenticated witness: sdp4_n27_d6_unreduced.bin (260,601,056 B, SHA256=f5897ffa3da3f801a1bd8f93e19039c38b074adbd161ed1d546cefd1c7220901)
+  [UNREDUCED GMP OPERATORS READY in 3.9s] n=27, d=6, K=2 (ZERO cache, ZERO SVD, ZERO U_bal!)
+  [GENUINE        | 519.1s] PASS=True | b^+=-6.17181963e-05 | eps_3=1.297e-12 | delta_4=0.000e+00 | b^+ + sqrt(8)*eps_3 + 16*delta_4 = -6.17181926e-05
+    cones: lin3>=+5.00e-11 | psd3_Rump=True(min_mgn=+1.00e+00) | psd4_Rump=True(min_mgn=+1.00e+00) | Z4_bar_Rump=55/55(min_mgn=+1.00e+00, max_iv_w=1.86e-14)
+
+  Running 3/3 corrupted-witness rejection tests:
+  [CORRUPT_TR4    | 232.6s] PASS=False | b^+=+1.59999383e+01 | eps_3=1.297e-12 | delta_4=0.000e+00 | b^+ + sqrt(8)*eps_3 + 16*delta_4 = +1.59999383e+01
+    cones: lin3>=+5.00e-11 | psd3_Rump=True(min_mgn=+1.00e+00) | psd4_Rump=True(min_mgn=+1.00e+00) | Z4_bar_Rump=55/55(min_mgn=+1.00e+00, max_iv_w=6.83e-12)
+  [CORRUPT_MUEQ   | 298.6s] PASS=False | b^+=-6.17181963e-05 | eps_3=1.300e-01 | delta_4=0.000e+00 | b^+ + sqrt(8)*eps_3 + 16*delta_4 = +3.67633808e-01
+    cones: lin3>=+5.00e-11 | psd3_Rump=True(min_mgn=+1.00e+00) | psd4_Rump=True(min_mgn=+1.00e+00) | Z4_bar_Rump=55/55(min_mgn=+1.00e+00, max_iv_w=1.86e-14)
+  [CORRUPT_PSD4   | 160.7s] PASS=False | b^+=-6.17181963e-05 | eps_3=5.781e-04 | delta_4=3.308e-04 | b^+ + sqrt(8)*eps_3 + 16*delta_4 = +6.86629720e-03
+    cones: lin3>=+5.00e-11 | psd3_Rump=True(min_mgn=+1.00e+00) | psd4_Rump=False(min_mgn=-1.00e+00) | Z4_bar_Rump=54/55(min_mgn=+1.00e+00, max_iv_w=1.86e-14)
+  3/3 CORRUPTED-WITNESS REJECTION TESTS PASSED!
+
+>>> UNCONDITIONAL UNREDUCED OUTWARD-ROUNDED INTERVAL PROOF VERIFIED FOR n=27, d=6 (b^+ + sqrt(8)^+*eps_3 + 16*delta_4 = -6.17181926e-05 < 0, 1219.8s)!! <<<

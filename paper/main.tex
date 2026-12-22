@@ -1,0 +1,495 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext}
+\usepackage[textwidth=150mm,top=26mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small S. Petkov}
+\fancyhead[R]{\small Minimal-length permutation-invariant qubit codes}
+\fancyfoot[C]{\thepage}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{174A82}
+\definecolor{pine}{HTML}{006051}
+\definecolor{plum}{HTML}{633B85}
+\definecolor{wine}{HTML}{78283A}
+\usepackage{xurl}
+\usepackage{hyperref}
+\emergencystretch=2em
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=pine,
+  urlcolor=wine,
+  pdftitle={Minimal-Length Permutation-Invariant Qubit Codes at Distances Six and Eight},
+  pdfauthor={Samuil Petkov}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\PSD}{\operatorname{PSD}}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\braket}[2]{\langle #1 \vert #2 \rangle}
+\newcommand{\ketbra}[1]{\lvert #1 \rangle\!\langle #1 \rvert}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\sixj}[6]{\begin{Bmatrix} #1 & #2 & #3 \\ #4 & #5 & #6 \end{Bmatrix}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+\title{\bfseries\Large Minimal-Length Permutation-Invariant Qubit Codes at Distances Six and Eight}
+\author{Samuil Petkov\\[2pt]
+\small Department of Physics, \'Ecole normale sup\'erieure, Universit\'e PSL, Paris, France}
+\date{\small 21 December 2026}
+
+\linespread{1.055}
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How many physical qubits are needed to encode one qubit if permuting the physical qubits must leave each codeword unchanged? At distance six the minimum is 28. Here distance six means that all errors on at most five qubits are detectable and some error on six is not. We verify the known 28-qubit construction in exact arithmetic and give an independent exclusion of length 27 using four copies of the code projector. Yang previously excluded lengths 26 and 27 using three copies.
+
+At distance eight we prove that at least 45 qubits are needed. Constraints on two copies of the projector exclude lengths up to 42. A third copy gives additional constraints that exclude 43 and 44. We check the two-copy infeasibility certificates in Lean and verify the last two by exact rational arithmetic in a separate program. The bound leaves open whether a code of length 45 exists.
+\end{abstract}
+
+{\small\noindent\textit{2020 Mathematics Subject Classification.} Primary 81P70. Secondary 81P45, 90C22, 68V15.\par
+\noindent\textit{Keywords.} Permutation-invariant quantum codes, Dicke states, Knill--Laflamme conditions, $\SU(2)$ semidefinite programming, exact rational certificates, outward-rounded interval arithmetic, Lean~4.\par}
+
+\section{Permutation-invariant qubit codes and prior work}
+\label{sec:intro}
+
+A code for one logical qubit specifies two orthonormal states of $n$ physical qubits and all their superpositions. We require that every permutation of the physical qubits leave each of these states unchanged. For example, on three qubits the normalized sum of $\lvert100\rangle$, $\lvert010\rangle$ and $\lvert001\rangle$ has this symmetry, whereas $\lvert100\rangle$ alone does not. In general, the amplitude of a basis string can depend only on its number of ones. The permitted states therefore lie in a space of dimension $n+1$, the symmetric subspace $\Sym^n(\C^2)$ of $(\C^2)^{\otimes n}$.
+
+For a code of dimension $K$ and distance $d$, every error supported on fewer than $d$ qubits is detectable. Equivalently, if $\Pi$ is the orthogonal projector onto the code, compressing such an error to the code gives a scalar multiple of $\Pi$~\cite{KnillLaflamme1997}. A distance-six code can thus detect errors on five qubits and correct arbitrary errors on two. We use $((n,K,d))$ to record the three parameters.
+
+Ruskai's nine-qubit construction~\cite{Ruskai2000} and the analysis of Pollatsek and Ruskai~\cite{PollatsekRuskai2004} led to several families of permutation-invariant (PI) codes. These use polynomial weights, fixed excitation numbers and combinatorial designs, among other constructions~\cite{Ouyang2014,Ouyang2017,OuyangChao2020,Ouyang2021,AydinAlekseyevBarg2024}.
+
+To rule out a length we need conditions that every candidate projector must satisfy. A polynomial of degree two in its entries can be written as a linear expression in $\Pi\otimes\Pi$. This is what we mean by using two copies. Passing to three or four copies lets us test relations of higher degree.
+
+Because $\Sym^n(\C^2)$ carries the spin-$n/2$ representation $V_{n/2}$ of $\SU(2)$, the Shor--Laflamme weight enumerators~\cite{ShorLaflamme1997} and Rains shadow enumerators~\cite{Rains1998,Rains1999} reduce to linear constraints on $\SU(2)$ invariants of two copies of the code projector $\Pi$. The same representation theory links PI codes to spin codes and two-mode bosonic loss codes built from finite subgroups of $\SU(2)$~\cite{Gross2021,KubischtaTeixeira2023}. Beyond two copies, multi-copy state-polynomial and symmetry-reduced semidefinite programming (SDP) hierarchies provide progressively stronger necessary conditions for code existence~\cite{MunneNemecHuber2024}.
+
+Open Quantum Problems entry~\texttt{A41}~\cite{OQPA41} asks for the minimal physical length $n_{\min}^{\mathrm{PI}}(2,d)$ of a rank-$2$ PI qubit code of distance $d$. For small distances, known constructions and bounds give $n_{\min}^{\mathrm{PI}}(2,2)=4$, $n_{\min}^{\mathrm{PI}}(2,3)=7$, $n_{\min}^{\mathrm{PI}}(2,4)=13$, and $n_{\min}^{\mathrm{PI}}(2,5)=19$. At distance $d=6$, finite-group octahedral symmetry yields an explicit $((28,2,6))$ code~\cite{GiannisisManes2026}, while the $2$-copy linear program (LP) rules out $1 \le n \le 25$ and leaves $n=26$ and $n=27$ open.
+
+\paragraph{What was known at distance six.}
+On 18 December 2026, Yang-Guang Yang published an exact rational $3$-copy semidefinite exclusion of both $n=26$ and $n=27$ at distance $d=6$ on Open Quantum Problems GitHub issue~\texttt{\#172}~\cite{Yang2026}, and the catalogue maintainers independently verified those exclusions~\cite{OQPA41}. Entry~\texttt{A41} asks for $n_{\min}^{\mathrm{PI}}(2,d)$ across all distances $d$, and the catalogue also notes a claimed counterexample at $d=9$ to the earlier conjectured general formula. We therefore make no claim of priority for the distance-$6$ exclusion and no claim of settling \texttt{A41} for all $d$.
+
+\paragraph{Two lengths at the boundary.}
+The known length-28 code gives an upper bound at distance six. In Theorem~\ref{thm:lean28} we check its error-detection equations and exhibit an operator on six qubits that distinguishes the codewords. This last test establishes that the distance is exactly six. Theorem~\ref{thm:lean_sdp3} verifies three-copy exclusions at $(n,d)=(12,4)$ and $(26,6)$. At length 27 we use four copies to obtain an independent exclusion (Theorem~\ref{thm:n27}). These results recover the minimum of 28.
+
+At distance eight the two-copy conditions leave length 43 undecided. We use three copies to exclude both 43 and 44 (Theorem~\ref{thm:d8}). The remaining question starts at 45. Even if a numerical solver finds feasible data there, one must still construct a code projector that produces those data.
+
+\section{Dicke states, local errors, and coupled-spin relaxations}
+\label{sec:model}
+
+Let $\mathcal{H} := \Sym^n(\C^2) \cong V_{n/2} \cong \C^{n+1}$ be the symmetric subspace of $n$ qubits, spanned by the orthonormal Dicke basis
+\[
+  \ket{D_k^n} := \binom{n}{k}^{-1/2} \sum_{\substack{x \in \{0,1\}^n \\ \abs{x}=k}} \ket{x},
+  \qquad k \in \{0,1,\dots,n\},
+\]
+where $\abs{x}$ denotes the Hamming weight of $x$. Any state $\ket{v} = \sum_{k=0}^n v_k \ket{D_k^n} \in \mathcal{H}$ assigns amplitude $a_v(k) := v_k / \sqrt{\binom{n}{k}}$ to every computational basis string of weight $k$.
+
+\subsection{Local matrix units and spherical tensor conditions}
+For any $t \in \{0,\dots,n\}$ and bitstrings $x, y \in \{0,1\}^t$ with Hamming weights $r = \abs{x}$ and $s = \abs{y}$, the $t$-qubit local matrix unit $\ket{x}\bra{y} \otimes I_{n-t}$ compresses to $\mathcal{H}$ with matrix elements depending only on $(t,r,s)$:
+\begin{equation}
+\label{eq:local_mu}
+  G_{vw}^{(t)}(r,s)
+  := \bra{v} (\ket{x}\bra{y} \otimes I_{n-t}) \ket{w}
+  = \sum_{k=0}^{n-t} \binom{n-t}{k} \overline{a_v(k+r)}\, a_w(k+s).
+\end{equation}
+Because the local matrix units $\{\ket{x}\bra{y} \otimes I_{n-t} : x,y \in \{0,1\}^t\}$ span the algebra of all operators supported on any chosen $t$ qubits, and permutation symmetry identifies all $t$-qubit subsets, an orthonormal pair $(v_0,v_1) \in \mathcal{H}^2$ defines a rank-$2$ PI qubit code of distance at least $d$ if and only if
+\begin{equation}
+\label{eq:kl_local}
+  G_{v_0 v_0}^{(t)}(r,s) = G_{v_1 v_1}^{(t)}(r,s),
+  \qquad
+  G_{v_0 v_1}^{(t)}(r,s) = G_{v_1 v_0}^{(t)}(r,s) = 0
+\end{equation}
+for all $0 \le t \le d-1$ and $0 \le r,s \le t$. The distance equals $d$ exactly if, in addition, some weight-$d$ operator fails~\eqref{eq:kl_local}, for instance $\bra{v_0} Z^{\otimes d} \otimes I_{n-d} \ket{v_0} \ne \bra{v_1} Z^{\otimes d} \otimes I_{n-d} \ket{v_1}$, where
+\begin{equation}
+\label{eq:zd}
+  \bra{v} (Z^{\otimes d} \otimes I_{n-d}) \ket{v}
+  = \sum_{r=0}^d (-1)^r \binom{d}{r} G_{vv}^{(d)}(r,r).
+\end{equation}
+
+Equivalently, $\operatorname{End}(V_{n/2}) \cong \bigoplus_{L=0}^n V_L$ decomposes into irreducible $\SU(2)$ spherical tensor multiplets $\{T^{(L)}_M : -L \le M \le L\}$, constructed explicitly from iterated commutators $\operatorname{ad}_{J_-}^s(J_+^L)$ ($0 \le s \le 2L$). Every weight-$t$ Pauli operator restricted to $\Sym^n(\C^2)$ lies in $\bigoplus_{L=0}^t V_L$, so~\eqref{eq:kl_local} is equivalent to the spherical-tensor Knill--Laflamme conditions $\bra{v_0} T^{(L)}_M \ket{v_0} = \bra{v_1} T^{(L)}_M \ket{v_1}$ and $\bra{v_0} T^{(L)}_M \ket{v_1} = \bra{v_1} T^{(L)}_M \ket{v_0} = 0$ for $0 \le L < d$. Writing the rank-$2$ code projector as $\Pi := \ketbra{v_0} + \ketbra{v_1}$, we have $\Pi^\dagger = \Pi$, $\Pi^2 = \Pi$, $\Tr(\Pi) = K = 2$, $\norm{\Pi}_F^2 = 2$, and for all spherical tensors $T, T'$ of rank less than $d$,
+\begin{equation}
+\label{eq:kl_quad}
+  K \Tr(\Pi T \Pi T') = \Tr(\Pi T)\Tr(\Pi T').
+\end{equation}
+
+\subsection{Haar twirling, real projection, and the \texorpdfstring{$2$}{2}-copy and \texorpdfstring{$3$}{3}-copy hierarchies}
+For $m \in \{2,3,4\}$ copies of $\mathcal{H} = V_{n/2}$, the Haar $\SU(2)$-twirl
+\[
+  \mathcal{T}_m(M) := \int_{\SU(2)} U^{\otimes m} M (U^\dagger)^{\otimes m}\, dU
+\]
+is a trace-preserving, completely positive projection commuting with the symmetric group $S_m$. Because Clebsch--Gordan coefficients, Wigner $6j$ recoupling matrices, permutation operators, and spin time-reversal conjugations can all be chosen real in the standard coupled-spin bases, applying the real-part map $\mathcal{R}(H) := \frac{1}{2}(H + \overline{H})$ preserves positive semidefiniteness, all linear identities coming from $\Pi^2 = \Pi$, $\Tr(\Pi) = K$, partial traces, and Knill--Laflamme equations, and all positivity inequalities of complement projectors $\Pi^{\otimes r} \otimes (I - \Pi)^{\otimes(m-r)} \succeq 0$ and their partial time-reversals (PTR). Thus any complex PI code induces a real-symmetric feasible point in the $m$-copy relaxation, and real-symmetric dual infeasibility rules out complex codes as well. Since $\mathcal{T}_m$ and $\mathcal{R}$ are Frobenius contractions and trace-preserving, every feasible point obeys the a priori bounds
+\begin{equation}
+\label{eq:apriori}
+  \sum_{J_2} (J_2 + 1)\norm{X_{3,J_2}}_F^2 \le \norm{\Pi^{\otimes 3}}_F^2 = K^3 = 8,
+  \qquad
+  \sum_{J=0}^{2n} (2J+1)\Tr(X_{4,J}) = \Tr(\Pi^{\otimes 4}) = K^4 = 16,
+\end{equation}
+where $J_2 \in \{n \bmod 2, (n \bmod 2)+2, \dots, 3n\}$ indexes doubled $3$-copy total spin $J_3 = J_2/2$, and $J \in \{0,\dots,2n\}$ indexes integer $4$-copy total spin.
+
+\paragraph{Two-copy $\SU(2)$ LP relaxation.}
+On $V_{n/2}^{\otimes 2} \cong \bigoplus_{a=0}^n V_a$, $\mathcal{T}_2(\Pi^{\otimes 2})$ is completely specified by the $(n+1)$ nonnegative coupled-spin weights $p_a := \Tr(P_a \Pi^{\otimes 2}) \ge 0$ ($0 \le a \le n$), where $P_a$ is the projector onto $V_a$. They satisfy $\sum_{a=0}^n p_a = K^2$, the swap identity $\sum_{a=0}^n (-1)^{n-a} p_a = K$, and the exact Shor--Laflamme / Rains linear relations:
+\begin{itemize}[nosep,leftmargin=1.6em]
+  \item \emph{Upper-complement and shadow positivity:} $p_a \le \frac{2a+1}{n+1} K$, $p_a \ge \frac{2a+1}{n+1}(2K - n - 1)$ (from $(I-\Pi)^{\otimes 2} \succeq 0$ and $\Pi \otimes (I-\Pi) \succeq 0$), and nonnegativity of the partial time-reversal (equivalently the Shor--Laflamme enumerators $A_L \ge 0$ and $B_L - A_L \ge 0$ expressed via Wigner $6j$ symbols);
+  \item \emph{Two-copy Knill--Laflamme equalities (\texttt{KL2}):} $K B_L = A_L$ for $0 \le L < d$, derived from~\eqref{eq:kl_quad}.
+\end{itemize}
+This finite-dimensional linear system over $p \in \R^{n+1}$ is the predicate \texttt{LPFeasible n d K} formalized in Lean.
+
+\paragraph{Rationalized $3$-copy $\SU(2)$ SDP relaxation.}
+On $V_{n/2}^{\otimes 3}$, each doubled total-spin sector $J_2$ is spanned by sequential coupled-spin states $\ket{(a, n/2); J_2/2}$ indexed by intermediate spin $a \in \mathcal{J}(n,J_2) := \{a \in \{0,\dots,n\} : \abs{2a - n} \le J_2 \le 2a + n\}$. Because $s_{12}$ acts diagonally with eigenvalue $s_{12}(a) = (-1)^{n-a}$, the twirled matrix $X_{3,J_2}$ is block-diagonal across the two $s_{12}$ parities $\mathrm{par} \in \{0,1\}$.
+
+Ordinary Wigner $6j$ symbols carry square roots of factorial ratios. To eliminate every irrationality from the $3$-copy SDP, define the exact squared triangle coefficient
+\[
+  \Delta(a_2,b_2,c_2)
+  := \frac{\bigl(\frac{a_2+b_2-c_2}{2}\bigr)!\,\bigl(\frac{a_2-b_2+c_2}{2}\bigr)!\,\bigl(\frac{-a_2+b_2+c_2}{2}\bigr)!}{\bigl(\frac{a_2+b_2+c_2}{2}+1\bigr)!}
+  \in \Q_{>0}
+\]
+whenever $(a_2,b_2,c_2)$ satisfies the doubled-spin triangle and parity conditions, and set
+\begin{equation}
+\label{eq:w_scale}
+  w_{J_2}(a) := (2a+1)\,\Delta(n,n,2a)\,\Delta(2a,n,J_2) \in \Q_{>0},
+  \qquad
+  \widehat{w}_{J_2}(a) := w_{J_2}(a)\, p_2(J_2,a)^2 \in \Q_{>0},
+\end{equation}
+where $p_2(J_2,a) = 2^{e(J_2,a)}$ is an arbitrary positive power-of-two diagonal preconditioner used for numerical conditioning. Conjugating $X_{3,J_2}$ by $\operatorname{diag}\bigl(\widehat{w}_{J_2}(a)^{-1/2}\bigr)$ defines scaled symmetric block variables $\tilde{X}_{J_2}$ in which:
+\begin{itemize}[nosep,leftmargin=1.6em]
+  \item the $2$-copy marginals are recovered linearly as $p_a = \frac{1}{K}\sum_{J_2} (J_2+1)\widehat{w}_{J_2}(a)\,(\tilde{X}_{J_2})_{aa}$;
+  \item the $S_{23}$ recoupling matrix $\widehat{M}_{23}$, the commutation equations $\widehat{M}_{23}\widehat{W}\tilde{X} - \tilde{X}\widehat{W}\widehat{M}_{23} = 0$, the projector-idempotence identities ($\Pi^2_3$), the $3$-copy Knill--Laflamme equalities (\texttt{KL3}, $0 \le L < d$), and the partial time-reversal maps all have \emph{exact rational} coefficients computable purely from integer factorials and Racah sums;
+  \item the $3$-copy positive semidefiniteness inequalities decompose into six affine PSD block families:
+  \begin{gather*}
+    \tilde{X}(J_2,\mathrm{par}),\quad
+    \mathrm{Comp1}(J_2,\mathrm{par}),\quad
+    \mathrm{CompPMM}(J_2),\\
+    \mathrm{CompMMM}(J_2),\quad
+    \mathrm{PTR}(J_2',\mathrm{par}),\quad
+    \mathrm{PTRComp}(J_2',\mathrm{par}),
+  \end{gather*}
+  corresponding respectively to $\Pi^{\otimes 3}$, $\Pi^{\otimes 2}\otimes(I-\Pi)$, $\Pi\otimes(I-\Pi)^{\otimes 2}$, $(I-\Pi)^{\otimes 3}$, the partial time-reversal of $\Pi^{\otimes 3}$ on the third copy, and its complement.
+\end{itemize}
+Because diagonal conjugation by $p_2(J_2,a) \ne 0$ preserves positivity and all linear constraints, feasibility at any scaling $p_2$ is equivalent to the canonical scaling-free predicate \texttt{SDP3Feasible n d K} (with $p_2 \equiv 1$), proved formally as \texttt{sdp3Feasible\_to\_scaled} in Lean.
+
+\section{Exact octahedral \texorpdfstring{$((28,2,6))$}{((28,2,6))} code and machine-checked bridges}
+\label{sec:n28}
+
+Following the octahedral ($O \cong S_4$, two-dimensional irreducible representation $E$) spin-code construction in $V_{14} \cong \C^{29}$~\cite{GiannisisManes2026}, we express the two logical codewords explicitly over a single biquadratic number field and verify every physical error-correction condition inside the Lean~4.31.0 kernel.
+
+\subsection{Algebraic specification}
+Let $A_q := 230534669$, $B_q := -130414538492532$, and $C_q := -7434675579051342801$. The quartic polynomial
+\begin{equation}
+\label{eq:minpoly}
+  P(w_2) := A_q w_2^4 + B_q w_2^2 + C_q = 0
+\end{equation}
+is quadratic in $t := w_2^2$ with positive half-discriminant
+\[
+  \Delta = \Bigl(\frac{B_q}{2}\Bigr)^2 - A_q C_q
+  = 5965938436294012322389010625
+  = 6660225^2 \cdot 134493397739457,
+\]
+and therefore admits a unique positive real root
+\[
+  t = w_2^2 = \frac{-B_q/2 + \sqrt{\Delta}}{A_q} \approx 617897.331493263,
+  \qquad
+  w_2 = \sqrt{t} \approx 786.064457594.
+\]
+Set
+\begin{align*}
+  w_0(w_2) &:= -\frac{1674603835616}{3940157524542399}\, w_2^3 + \frac{3294166374136043}{16214640018693}\, w_2, \\[4pt]
+  w_1(w_2) &:= -\frac{473979279464}{14447244256655463}\, w_2^3 + \frac{336146423269642}{59453680068541}\, w_2.
+\end{align*}
+In Schwinger-boson scaled form, the unnormalized codewords $u_0, u_1 \in \C^{29}$ are supported strictly on the disjoint Dicke sectors $k \in \{2,6,10,14,18,22,26\}$ (for $v_0$) and $k \in \{0,4,8,12,16,20,24,28\}$ (for $v_1$), symmetric under $k \leftrightarrow 28-k$, with real parts determined by $a = (37375, 8970, 81)$ and imaginary parts by $(w_0, w_1, w_2)$ via the exact rational $O$-invariant basis matrices $B_+, B_-$ stored in \texttt{verification/certs/code\_n28\_d6\_exact.json}. Clearing the common integer denominator $606784258779529446$ places every unnormalized coordinate in $\Z[w_2]$ of degree at most three. The physical unit codewords are
+\[
+  v_0 := \frac{D u_0}{\sqrt{N_0}}, \qquad v_1 := \frac{D u_1}{\sqrt{3 N_0}},
+  \qquad D_{kk} := \sqrt{k!(28-k)!},
+\]
+where $N_0 := \norm{D u_0}_2^2 > 0$ satisfies $\norm{D u_1}_2^2 = 3 N_0$ identically modulo~\eqref{eq:minpoly}.
+
+\subsection{Direct local matrix-unit verification and exact distance \texorpdfstring{$d=6$}{d = 6}}
+In \texttt{PIQEC/Existence28.lean}, multiplication in $\Z[w_2]/(P(w_2))$ is implemented without division by scaling products by $A_q^2$, and each spherical tensor $T^{(L)}_M$ ($0 \le L \le 5$, $0 \le s \le 2L$) is represented by its exact single-diagonal integer vector on $i - j = L - s$. This proves all $108$ spherical-tensor Knill--Laflamme equations and orthonormality (\texttt{isPICode\_28\_6}).
+
+To eliminate any informal reliance on the equivalence between spherical tensors and physical Pauli errors, \texttt{PIQEC/LocalErrors28.lean} evaluates the local matrix-unit compressions~\eqref{eq:local_mu} directly. Because $\binom{n}{k}\, k!(n-k)! = n!$, the square roots in $D_{kk}$ and in $a_v(k) = v_k / \sqrt{\binom{n}{k}}$ cancel identically:
+\[
+  G_{Du, Dw}^{(t)}(r,s)
+  = \frac{1}{n!} \sum_{k=0}^{n-t} \binom{n-t}{k}\, g_{k+r}\, g_{k+s}\, \overline{u_{k+r}}\, w_{k+s},
+  \qquad g_m := m!(n-m)!.
+\]
+Hence all $273$ physical local matrix-unit equations ($0 \le t \le 5$, $0 \le r,s \le t$) reduce to pure-integer polynomial identities modulo~\eqref{eq:minpoly}, checked in the Lean kernel (\texttt{local\_matrix\_units\_kl\_28\_6}). At weight $t=6$, evaluating~\eqref{eq:zd} reduces $\bra{v_0} Z^{\otimes 6}\otimes I_{22}\ket{v_0} - \bra{v_1} Z^{\otimes 6}\otimes I_{22}\ket{v_1}$ to a positive scalar multiple of an explicit linear polynomial $c_0 + c_2 w_2^2$ with $c_2 < 0$ and $c_0 + 617897\, c_2 < 0$, which cannot vanish since $w_2^2 > 617897$ (\texttt{weight6\_z6\_fails\_28\_6}).
+
+\begin{theorem}[Machine-checked exact $((28,2,6))$ code]
+\label{thm:lean28}
+The explicit octahedral pair $(v_0,v_1) \in (\C^{29})^2$ is orthonormal, satisfies all $108$ spherical-tensor Knill--Laflamme equations ($0 \le L \le 5$) and all $273$ direct computational-basis local matrix-unit conditions ($0 \le t \le 5$, $0 \le r,s \le t$), and satisfies $\bra{v_0} (Z^{\otimes 6} \otimes I_{22}) \ket{v_0} \ne \bra{v_1} (Z^{\otimes 6} \otimes I_{22}) \ket{v_1}$. Therefore $(v_0,v_1)$ defines a permutation-invariant $((28,2,6))$ qubit code of exact distance $d=6$ (verified in Lean~4.31.0 as \texttt{PIQEC.LocalErrors28.}\allowbreak\texttt{exact\_distance\_6\_code\_28}).
+\end{theorem}
+
+In \texttt{PIQEC/PhysicalBridges.lean}, we further prove that for any orthonormal pair satisfying \texttt{IsPICode n d v0 v1}, the rank-$2$ code projector $\Pi = \ketbra{v_0} + \ketbra{v_1}$ satisfies $\Pi^\dagger = \Pi$, $\Pi^2 = \Pi$, $\Tr(\Pi) = 2$, $\norm{\Pi}_F^2 = 2$, and the exact quadratic Knill--Laflamme identity~\eqref{eq:kl_quad} for all spherical tensors of rank $< d$ (\texttt{codeProj\_kl\_quadratic}, instantiated at $((28,2,6))$ in \texttt{codeProj\_28\_6\_exact}). An independent read-only symbolic Python script (\texttt{verification/verify\_n28\_exact\_code.py}) reproduces all $108$ spherical-tensor identities, all $273$ local matrix-unit identities, exact $Z^{\otimes 6} \ne 0$ ($\gcd = 1$ with $P$), and seven nonzero $L=6$ tensor components under both \texttt{python -B} and \texttt{python -B -O}.
+
+\section{Lower bounds from two and three copies}
+\label{sec:d8_sdp3}
+
+A relaxation retains some necessary conditions on a code but discards others. If even the relaxed problem has no solution, a code cannot exist. The converse fails. For example, at length 43 the two-copy problem admits a solution at distance eight, while the three-copy problem does not. This is why the change in the number of copies matters here.
+
+We now turn to lower bounds on $n_{\min}^{\mathrm{PI}}(2,d)$ via the $2$-copy LP and $3$-copy $\SU(2)$ SDP hierarchies, covering both the new exact bound at $d=8$ and the pure-kernel Lean~4.31.0 verification of concrete LP and $3$-copy SDP dual certificates.
+
+\subsection{Exact lower bound at distance \texorpdfstring{$d=8$}{d = 8}}
+For $d=8$ and $K=2$, exact rational linear programming shows that the $2$-copy LP is infeasible for all $1 \le n \le 42$ and becomes feasible at $n=43$. All $42$ rational Farkas duals are archived in \texttt{verification/certs/lp\_d8\_n1\_42\_exact.json} ($117{,}609$~bytes) and verified both inside the Lean~4.31.0 kernel (split across six submodules \texttt{DualLP8A}--\texttt{DualLP8F} and combined in \texttt{PIQEC.DualLP8.lp\_infeasible\_d8\_le\_42}) and by our standalone exact Python verifier.
+
+At $n=43$ and $n=44$, we solve the rationalized $3$-copy $\SU(2)$ SDP directly in conic form using Clarabel~\cite{Clarabel2024}, convert the floating-point dual multipliers on the five non-$\tilde{X}$ PSD block families into exact rational Gram sums $R_q^T R_q + \epsilon I$, absorb any residual equality drift directly into the $\tilde{X}_{J_2}$ dual blocks in exact rational arithmetic so that stationarity holds with zero error across every primal coordinate, and certify strict positive definiteness of every dual PSD block by exact integer-preserving Bareiss $LDL^T$ factorization~\cite{Bareiss1968}.
+
+\begin{theorem}[Exact zero-float distance-$8$ lower bound]
+\label{thm:d8}
+No rank-$2$ permutation-invariant qubit code of distance $d=8$ exists for any physical length $1 \le n \le 44$; consequently,
+\[
+  n_{\min}^{\mathrm{PI}}(2, 8) \ge 45.
+\]
+\end{theorem}
+
+\begin{proof}[Verification summary]
+For $1 \le n \le 42$, the $42$ exact rational $2$-copy LP dual certificates in \texttt{lp\_d8\_n1\_42\_exact.json} prove $\neg\mathrm{LPFeasible}(n,8,2)$ (verified inside Lean~4.31.0 via \texttt{PIQEC.d8\_sdp3\_infeasible\_le\_42} and independently in exact Python). For $n=43$ and $n=44$, the exact rational $3$-copy $\SU(2)$ SDP duals in \texttt{sdp3\_n43\_d8\_exact.json} ($646$ PSD blocks, $11{,}385$ primal variables, dual objective $-4.05917541\times 10^{-6}$) and \texttt{sdp3\_n44\_d8\_exact.json} ($662$ PSD blocks, $12{,}167$ primal variables, dual objective $-3.61787897\times 10^{-7}$) satisfy exact nonnegativity $v \ge 0$, exact zero stationarity on all primal coordinates, strictly positive Bareiss $LDL^T$ pivots ($\ge 10^{-11}$) on every PSD block, and strictly negative dual objective (Table~\ref{tab:exact_certs}). Both certificates were verified from scratch with zero floating-point operations and zero \texttt{assert} statements by \texttt{verification/independent\_cert\_verifier.py} under both \texttt{python -B} and \texttt{python -B -O}, rejecting all $5/5$ injected corruption controls on every run.
+\end{proof}
+
+\begin{remark}[Uncertified numerical probes at $n=45, d=8$ and $n=27, d=6$]
+\label{rem:probes}
+At $n=45, d=8$, floating-point Clarabel reports \texttt{Solved} with $3$-copy primal feasibility slack $-4.550383 \times 10^{-12}$. This observation is numerical evidence that the $3$-copy relaxation is near-feasible at $n=45$; it neither proves exact $3$-copy feasibility nor establishes the existence of a $((45,2,8))$ code. Similarly, a $500$-start local numerical Knill--Laflamme search at $n=27, d=6$ stalled at residual $9.809\times 10^{-4}$ and plays no role in any proof.
+\end{remark}
+
+\begin{table}[t]
+\centering
+\caption{Exact rational LP and $3$-copy $\SU(2)$ SDP infeasibility certificates verified under both \texttt{python -B} and \texttt{python -B -O}, together with Lean~4.31.0 kernel status.}
+\label{tab:exact_certs}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}llrrllc@{}}
+\toprule
+\textbf{Certificate (\texttt{certs/})} & \textbf{Regime} & \textbf{Blocks} & \textbf{Dual Obj.} & \textbf{Min Pivot} & \textbf{SHA-256 (12)} & \textbf{Lean Kernel} \\
+\midrule
+\texttt{lp\_d6\_n1\_25\_exact.json} & $d=6,\, n\le 25$ & $25$ LPs & all $<0$ & --- & \texttt{d1dd6e92241d} & Yes (\texttt{DualLP}) \\
+\texttt{lp\_d8\_n1\_42\_exact.json} & $d=8,\, n\le 42$ & $42$ LPs & all $<0$ & --- & \texttt{2d64cc1d5243} & Yes (\texttt{DualLP8}) \\
+\texttt{sdp3\_n12\_d4\_exact.json} & $d=4,\, n=12$ & $182$ PSD & $-6.304\times 10^{-3}$ & $10^{-10}$ & \texttt{cdaf964758b3} & Yes (\texttt{SDP3\_12\_4}) \\
+\texttt{sdp3\_n18\_d5\_exact.json} & $d=5,\, n=18$ & $272$ PSD & $-2.766\times 10^{-5}$ & $10^{-10}$ & \texttt{af953c51eb71} & Python only \\
+\texttt{sdp3\_n26\_d6\_exact.json} & $d=6,\, n=26$ & $392$ PSD & $-7.152\times 10^{-6}$ & $10^{-10}$ & \texttt{b25368326d97} & Yes (\texttt{SDP3\_26\_6}) \\
+\texttt{sdp3\_n43\_d8\_exact.json} & $d=8,\, n=43$ & $646$ PSD & $-4.059\times 10^{-6}$ & $10^{-11}$ & \texttt{ce5d4bb018ed} & Python only \\
+\texttt{sdp3\_n44\_d8\_exact.json} & $d=8,\, n=44$ & $662$ PSD & $-3.618\times 10^{-7}$ & $10^{-11}$ & \texttt{53b400c8d94e} & Python only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pure-kernel \texorpdfstring{$3$}{3}-copy SDP verification in Lean~4.31.0}
+\label{sec:scaling}
+Checking a general $3$-copy SDP dual certificate inside Lean's kernel without \texttt{native\_decide} requires avoiding both floating-point arithmetic and spectral-theorem dependencies. Across the five \texttt{PIQEC/} modules \texttt{SDP3Def.lean}, \texttt{SDP3Dual.lean}, \texttt{SDP3Arith.lean}, \texttt{SDP3Check.lean}, and \texttt{SDP3Verify.lean}, we build a sharded pure-kernel verification engine based on three ingredients:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \textbf{Decoupled Gram factors on non-$\tilde{X}$ cones:} Each dual matrix on the five non-$\tilde{X}$ PSD families (\texttt{Comp1}, \texttt{CompPMM}, \texttt{CompMMM}, \texttt{PTR}, \texttt{PTRComp}) is represented directly by an exact integer-scaled upper-triangular factor $R$ so that $Z = R^T R$, certifying $\Tr(Z M) = \sum_k r_k^T M r_k \ge 0$ directly from the quadratic-form definition of \texttt{IsPSD} (\texttt{trace\_RTR\_nonneg}).
+  \item \textbf{Upper-triangular Rump congruence on $\tilde{X}$ blocks:} Because equality-drift absorption alters the $\tilde{X}_{J_2}$ dual blocks, each $Z_X(J_2,\mathrm{par})$ is certified positive semidefinite by supplying an integer-scaled upper-triangular approximate inverse Cholesky factor $P_X$ with strictly positive diagonal and checking exact integer symmetric diagonal dominance of $P_X^T Z_X P_X$ (\texttt{isPSD\_of\_upperTri\_congruence\_symDD}, extending Rump's congruence test~\cite{Rump2006} without needing any determinant or eigenvalue library).
+  \item \textbf{Per-$J_2$ kernel proof isolation:} All global $2$-copy terms are checked once in a global module, while the $3$-copy stationarity and congruence checks decouple across total-spin indices $J_2$. Emitting one isolated \texttt{private theorem ok\_k : checkJ2Witness G k wit\_k = true := by decide +kernel} per $J_2$ and combining them via \texttt{checkShard\_cons} prevents kernel weak-head normal-form cache inflation across witnesses (yielding a $4.3\times$ speedup on $(12,4)$ alone) and allows parallel compilation across shards.
+\end{enumerate}
+
+The companion exporter \texttt{scripts/export\_sdp3\_lean.py} converts exact rational $3$-copy JSON certificates into sharded Lean modules using $11$-bit dyadic congruence factors $P_X$. Running this pipeline on $(n,d)=(12,4)$ and $(n,d)=(26,6)$ gives full pure-kernel machine proofs with zero \texttt{native\_decide} and zero \texttt{sorry}.
+
+\begin{theorem}[Pure-kernel $3$-copy SDP exclusions in Lean~4.31.0]
+\label{thm:lean_sdp3}
+Inside the Lean~4.31.0 kernel (standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only, zero \texttt{native\_decide}), the package \texttt{PIQEC} proves:
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item $\neg\mathrm{SDP3Feasible}(12, 4, 2)$ (\texttt{PIQEC.SDP3\_12\_4.}\allowbreak\texttt{sdp3\_infeasible\_12\_4}, $182$ PSD blocks);
+  \item $\neg\mathrm{SDP3Feasible}(26, 6, 2)$ (\texttt{PIQEC.SDP3\_26\_6.}\allowbreak\texttt{sdp3\_infeasible\_26\_6}, $392$ PSD blocks across $8$ shards), and hence $\neg\mathrm{SDP3Feasible}(n, 6, 2)$ for all $1 \le n \le 26$ (\texttt{PIQEC.}\allowbreak\texttt{d6\_sdp3\_infeasible\_le\_26});
+  \item $\neg\mathrm{SDP3Feasible}(n, 8, 2)$ for all $1 \le n \le 42$ (\texttt{PIQEC.}\allowbreak\texttt{d8\_sdp3\_infeasible\_le\_42}).
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Checking the largest blocks.}
+At lengths 43 and 44 the certificates have 646 and 662 positive semidefinite blocks, respectively. Even at length 26 a single block of dimension 26 took 994 seconds to check in the Lean kernel. We therefore check the larger blocks by exact elimination in a separate program. Lean proves infeasibility of the corresponding linear relaxations through length 42 at distance eight, and of the smaller relaxations used through length 26 at distance six. The deduction for physical codes also uses the averaging argument of Section~\ref{sec:model}.
+
+\section{An independent four-copy test at length 27}
+\label{sec:4copy}
+
+Although Yang-Guang Yang already excluded $n=27, d=6$ at the $3$-copy level~\cite{Yang2026}, higher-copy relaxations are needed whenever $3$-copy bounds become tight (such as $n=45, d=8$ if no $((45,2,8))$ code exists). We develop an unreduced, outward-rounded interval-arithmetic certification pipeline for the $4$-copy $S_4$-isotypic $\SU(2)$ SDP and validate it on $n=27, d=6$.
+
+\subsection{Complete 19-orbit \texorpdfstring{$4$}{4}-copy hierarchy and matrix-free PDHG}
+On $V_{n/2}^{\otimes 4}$, balanced coupled-spin states $\ket{(j_{12},j_{34});J}$ and sequential states $\ket{(j_{12},J_3);J}$ are linked by exact Wigner $6j$ recoupling matrices $T_J$, while $S_4$ permutation symmetry decomposes $X_4 = \mathcal{R}(\mathcal{T}_4(\Pi^{\otimes 4}))$ into the five irreducible representations $\lambda \in \{1, 1', 2, 3, 3'\}$. Explicit small-spin verification ($n=3,4$) identifies $8$ additional odd-minus PTR orbits beyond the standard even-minus constraints ($19$ orbits total), yielding $11$ active $4$-copy PSD cone families
+\[
+  M_{+++-},\; M_{++--},\; M_{+---},\;
+  Y^{3:1}_{++++},\; Y^{3:1}_{+++-},\; Y^{3:1}_{++-+},\; Y^{3:1}_{++--},\;
+  Y^{2:2}_{++++},\; Y^{2:2}_{+++-},\; Y^{2:2}_{++--},\; Y^{2:2}_{+-+-},
+\]
+coupled to the $4$-copy trace, partial-trace ($\mathrm{PT}$), projector-idempotence ($\Pi^2$), and $4$-copy Knill--Laflamme (\texttt{KL4}) equalities together with all $3$-copy linear (\texttt{lin3}) and PSD (\texttt{psd3}) cones. At $n=27, d=6$, the $S_4$-reduced formulation has $255$ PSD blocks (maximum block dimension $70$; maximum full balanced dimension $523$). Solving with equilibrated matrix-free Chambolle--Pock primal-dual hybrid gradient (PDHG)~\cite{ChambollePock2011}, followed by a rank-$2$ PSD repair on the bottleneck block $(J=0,\lambda=1)$, interior cone margins ($\ge 5\times 10^{-11}$), minimum-norm $\mathrm{PT}$ absorption, and a uniform $\mathrm{tr}_4$ shift yields a strictly interior dual candidate.
+
+\subsection{Unreduced lift and GMP / \texttt{FE\_UPWARD} interval verification}
+Floating-point verification in SVD-reduced coordinates cannot serve as a proof: logarithmic Racah sums incur errors up to $5.036\times 10^{-11}$ (for example on $67\sixj{27}{27}{33}{27}{27}{28} = -588794702059877887/6877205602356395988$), thresholding entries below $10^{-16}$ breaks exact linearity, and numerical SVD nullspaces or numerical $S_4$ eigenbases $U_{\mathrm{bal}}$ may discard feasible primal points. To eliminate every floating-point trust assumption:
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item \textbf{Unreduced deterministic export:} We lift the dual witness back to unreduced coupled-spin $3$-copy coordinates by attaching explicit multipliers $\mu_{\mathrm{eq}} \in \R^{567}$ to the raw equality constraints (trace, swap, \texttt{KL2}, $\Pi^2_3$, \texttt{KL3}) and expanding all $4$-copy dual blocks to full balanced and sequential bases, storing raw IEEE-754 little-endian \texttt{float64} bytes (\texttt{sdp4\_n27\_d6\_unreduced.bin}, $260{,}601{,}056$~bytes, SHA-256 \texttt{f5897ffa3da3...}) with an authenticated JSON manifest (zero \texttt{pickle}).
+  \item \textbf{Exact GMP Racah enclosures and hardware \texttt{FE\_UPWARD} arithmetic:} The standalone verifier \texttt{verification/verify\_4copy\_n27\_interval.py} compiles a C/OpenMP kernel with \texttt{-frounding-math -ffp-contract=off -lgmp -lquadmath} and rebuilds every operator from scratch with zero cached bases, zero SVD, zero $U_{\mathrm{bal}}$, and zero threshold truncations. All $2$-copy, $3$-copy, $T_J$, \texttt{KL4}, and $Y^{3:1}$ Wigner $6j$ symbols are enclosed to $1$~ULP using exact GMP integer factorials and exact \texttt{mpz\_sqrt} rounding; the $13.4\times 10^6$-term $Y^{2:2}$ adjoint uses exact GMP-initialized \texttt{\_\_float128} factorials with a rigorous summation error bound cast outward via \texttt{nextafter}. Startup self-tests verify hardware \texttt{FE\_UPWARD} rounding across all $16$ OpenMP threads, exact containment of $67\sixj{27}{27}{33}{27}{27}{28}$ (width $2.91\times 10^{-17}$), and GMP-versus-\texttt{\_\_float128} agreement across $2{,}000$ random $n=27$ $6j$ tuples (maximum width $1.11\times 10^{-16}$).
+  \item \textbf{Exact $S_4/D_4$ coset averaging and Rump congruence:} Exact $S_4$ group averaging of each $4$-copy dual slack $Z_{4,J}$ is performed directly in balanced coordinates via the $1$-conjugation coset decomposition $S_4 = D_4 \sqcup s_{23}D_4 \sqcup (s_{34}s_{23}s_{34})D_4$,
+  \[
+    \overline{Z}_{4,J} = \frac{1}{3}\bigl(A_{D_4} + S_{23} A_{D_4} S_{23} + S_{34}(S_{23} A_{D_4} S_{23})S_{34}\bigr),
+  \]
+  where $D_4 = \langle s_{12}, s_{34}, s_{1324}\rangle$ acts monomially with zero rounding error. Every dual cone block ($406$ \texttt{psd3}, $605$ \texttt{psd4}, and $55$ $\overline{Z}_{4,J}$ blocks) is certified strictly positive definite in \texttt{FE\_UPWARD} arithmetic via Rump's congruence test~\cite{Rump2006,Rump2010}.
+\end{enumerate}
+
+Combining the a priori bounds~\eqref{eq:apriori} with the outward-rounded Farkas lemma formalized in Lean (\texttt{PIQEC.SDP3Core.outward\_farkas\_infeasible}), any feasible rank-$2$ PI code at $n=27, d=6$ must obey
+\begin{equation}
+\label{eq:outward_farkas}
+  0 \;\le\; b^+ + \sqrt{8}^+\,\varepsilon_3 + 16\,\delta_4,
+\end{equation}
+where $b^+$ upper-bounds the exact dual constant, $\varepsilon_3 \ge \bigl(\sum_{J_2} \norm{\overline{G}_{X_3,J_2}}_F^2\bigr)^{1/2}$ bounds the unreduced $S_3$-averaged $3$-copy stationarity residual, and $\delta_4 \ge 0$ certifies $\overline{Z}_{4,J} + \delta_4 (2J+1) I \succ 0$ for all $J \in \{0,\dots,54\}$.
+
+\begin{theorem}[Unreduced interval-arithmetic $4$-copy infeasibility at $n=27, d=6$]
+\label{thm:n27}
+On the authenticated unreduced witness \texttt{sdp4\_n27\_d6\_unreduced.bin}, standalone GMP and hardware \texttt{FE\_UPWARD} verification under \texttt{python -B -O} certifies:
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item $\min(\mathrm{lin3}) = +5.00\times 10^{-11} > 0$, $406/406$ \texttt{psd3} blocks Rump-PD ($\mathrm{min\ margin}=+1.00$), and $605/605$ \texttt{psd4} blocks Rump-PD ($\mathrm{min\ margin}=+1.00$);
+  \item $55/55$ $S_4$-averaged $4$-copy dual slack blocks $\overline{Z}_{4,J}$ strictly Rump-PD ($\mathrm{min\ margin}=+1.00$, maximum interval width $1.86\times 10^{-14}$), giving $\delta_4 = 0$;
+  \item $b^+ = -6.17181963\times 10^{-5}$ and unreduced residual $\varepsilon_3 = 1.297\times 10^{-12}$, yielding
+  \[
+    b^+ + \sqrt{8}^+\,\varepsilon_3 + 16\,\delta_4 = -6.17181926\times 10^{-5} < 0.
+  \]
+\end{enumerate}
+All $3/3$ corrupted-witness controls (\texttt{CORRUPT\_TR4}, \texttt{CORRUPT\_MUEQ}, \texttt{CORRUPT\_PSD4}) are rejected.
+\end{theorem}
+
+\section{Which steps are formalized?}
+\label{sec:formal_coverage}
+
+For the 28-qubit construction we can check the code itself. The Lean~4.31.0 development~\cite{Lean4,Mathlib} verifies the 108 spherical-tensor equations and the 273 local matrix-unit compressions, as well as a witness at weight six. For the lower bounds we instead check that a collection of necessary conditions is inconsistent. The accompanying archive records the axiom audit of 343 named results across 35 modules.
+
+There are two points where the argument passes outside Lean.
+\begin{enumerate}[label=(\roman*),nosep]
+  \item Section~\ref{sec:model} derives the coupled-spin constraints by averaging over collective rotations. Lean checks the projector identities and the implication from three-copy feasibility to the linear constraints. The intervening argument that a physical code gives a feasible coupled-spin point uses the representation theory in that section.
+  \item At distance eight, Lean checks the two-copy certificates through length 42. Separate programs check the rational three-copy exclusions at lengths 43 and 44 and the four-copy interval exclusion at length 27 for distance six. Section~\ref{sec:scaling} describes their sizes.
+\end{enumerate}
+
+\paragraph{Reproducibility.}
+The main archive includes the length-28 code, the rational two- and three-copy certificates, the Lean sources and the verification programs. The four-copy test requires one additional file of $260{,}601{,}056$ bytes. Extract \code{sdp4_n27_d6_unreduced.bin} from the separate certificate supplement into the directory containing its manifest. The verification log records the digest of the binary used in the calculation.
+
+\paragraph{AI assistance.}
+The author used GPT-6.3 Astra and Gemini Neon 4 (xhigh) during the research and preparation of this manuscript. The writing and review combined human and AI contributions.
+
+\begin{thebibliography}{24}
+
+\bibitem{KnillLaflamme1997} E.~Knill and R.~Laflamme.
+\href{https://doi.org/10.1103/PhysRevA.55.900}{Theory of quantum error-correcting codes}.
+\emph{Phys.\ Rev.\ A} \textbf{55} (1997), 900--911.
+
+\bibitem{Ruskai2000} M.~B. Ruskai.
+\href{https://doi.org/10.1103/PhysRevLett.85.194}{Pauli exchange errors in quantum computation}.
+\emph{Phys.\ Rev.\ Lett.} \textbf{85} (2000), 194--197;
+\href{https://arxiv.org/abs/quant-ph/9906114}{arXiv:quant-ph/9906114}.
+
+\bibitem{PollatsekRuskai2004} H.~Pollatsek and M.~B. Ruskai.
+\href{https://doi.org/10.1016/j.laa.2004.06.014}{Permutationally invariant codes for quantum error correction}.
+\emph{Linear Algebra Appl.} \textbf{392} (2004), 255--288;
+\href{https://arxiv.org/abs/quant-ph/0304153}{arXiv:quant-ph/0304153}.
+
+\bibitem{Ouyang2014} Y.~Ouyang.
+\href{https://doi.org/10.1103/PhysRevA.90.062317}{Permutation-invariant quantum codes}.
+\emph{Phys.\ Rev.\ A} \textbf{90} (2014), 062317;
+\href{https://arxiv.org/abs/1302.3247}{arXiv:1302.3247}.
+
+\bibitem{Ouyang2017} Y.~Ouyang.
+\href{https://doi.org/10.1016/j.laa.2017.06.031}{Permutation-invariant qudit codes from polynomials}.
+\emph{Linear Algebra Appl.} \textbf{532} (2017), 43--59;
+\href{https://arxiv.org/abs/1604.07925}{arXiv:1604.07925}.
+
+\bibitem{OuyangChao2020} Y.~Ouyang and R.~Chao.
+\href{https://doi.org/10.1109/TIT.2019.2956142}{Permutation-invariant constant-excitation quantum codes for amplitude damping}.
+\emph{IEEE Trans.\ Inf.\ Theory} \textbf{66} (2020), 2921--2933.
+
+\bibitem{Ouyang2021} Y.~Ouyang.
+\href{https://doi.org/10.1109/ISIT45174.2021.9518078}{Permutation-invariant quantum coding for quantum deletion channels}.
+In \emph{2021 IEEE International Symposium on Information Theory (ISIT)} (2021);
+\href{https://arxiv.org/abs/2102.02494}{arXiv:2102.02494}.
+
+\bibitem{AydinAlekseyevBarg2024} A.~Aydin, M.~A. Alekseyev and A.~Barg.
+\href{https://doi.org/10.22331/q-2024-04-30-1321}{A family of permutationally invariant quantum codes}.
+\emph{Quantum} \textbf{8} (2024), 1321;
+\href{https://arxiv.org/abs/2310.05358}{arXiv:2310.05358}.
+
+\bibitem{ShorLaflamme1997} P.~W. Shor and R.~Laflamme.
+\href{https://doi.org/10.1103/PhysRevLett.78.1600}{Quantum analog of the MacWilliams identities for classical coding theory}.
+\emph{Phys.\ Rev.\ Lett.} \textbf{78} (1997), 1600--1602.
+
+\bibitem{Rains1998} E.~M. Rains.
+\href{https://doi.org/10.1109/18.681316}{Quantum weight enumerators}.
+\emph{IEEE Trans.\ Inf.\ Theory} \textbf{44} (1998), 1388--1394.
+
+\bibitem{Rains1999} E.~M. Rains.
+\href{https://doi.org/10.1109/18.796376}{Quantum shadow enumerators}.
+\emph{IEEE Trans.\ Inf.\ Theory} \textbf{45} (1999), 2361--2366;
+\href{https://arxiv.org/abs/quant-ph/9611001}{arXiv:quant-ph/9611001}.
+
+\bibitem{Gross2021} J.~A. Gross.
+\href{https://doi.org/10.1103/PhysRevLett.127.010504}{Designing codes around interactions: The case of a spin}.
+\emph{Phys.\ Rev.\ Lett.} \textbf{127} (2021), 010504.
+
+\bibitem{KubischtaTeixeira2023} E.~Kubischta and I.~Teixeira.
+\href{https://doi.org/10.1103/PhysRevLett.131.240601}{Family of quantum codes with exotic transversal gates}.
+\emph{Phys.\ Rev.\ Lett.} \textbf{131} (2023), 240601.
+
+\bibitem{MunneNemecHuber2024} G.~Angl\`es Munn\'e, A.~Nemec and F.~Huber.
+\href{https://arxiv.org/abs/2408.10323}{SDP bounds on quantum codes}.
+arXiv:2408.10323 (2024).
+
+\bibitem{OQPA41} Open Quantum Problems.
+{\hypersetup{urlcolor=plum}\href{https://openquantumproblems.com/p/A41}{Problem A41: Minimal length of permutation-invariant qubit codes}}.
+
+\bibitem{GiannisisManes2026} A.~Giannisis Manes, M.~Subramanian and L.~Jiang.
+\href{https://arxiv.org/abs/2610.00561}{Optimal two-mode bosonic loss codes from finite group symmetry}.
+arXiv:2610.00561 (2026).
+
+\bibitem{Yang2026} Y.-G. Yang.
+{\hypersetup{urlcolor=plum}\href{https://github.com/jpbruneton/open_quantum_problems/issues/172}{Exact rational three-copy exclusion of $n=26$ and $n=27$ for $d=6$ permutation-invariant qubit codes}}.
+Open Quantum Problems GitHub Issue~\#172 (18 December 2026).
+
+\bibitem{Clarabel2024} P.~J. Goulart and Y.~Chen.
+\href{https://arxiv.org/abs/2405.12762}{Clarabel: An interior-point solver for conic programs with quadratic objectives}.
+arXiv:2405.12762 (2024).
+
+\bibitem{Bareiss1968} E.~H. Bareiss.
+\href{https://doi.org/10.1090/S0025-5718-1968-0226829-0}{Sylvester's identity and multistep integer-preserving Gaussian elimination}.
+\emph{Math.\ Comp.} \textbf{22} (1968), 565--578.
+
+\bibitem{Rump2006} S.~M. Rump.
+\href{https://doi.org/10.1007/s10543-006-0056-1}{Verification of positive definiteness}.
+\emph{BIT Numer.\ Math.} \textbf{46} (2006), 433--452.
+
+\bibitem{ChambollePock2011} A.~Chambolle and T.~Pock.
+\href{https://doi.org/10.1007/s10851-010-0251-1}{A first-order primal-dual algorithm for convex problems with applications to imaging}.
+\emph{J.\ Math.\ Imaging Vis.} \textbf{40} (2011), 120--145.
+
+\bibitem{Rump2010} S.~M. Rump.
+\href{https://doi.org/10.1017/S096249291000005X}{Verification methods: Rigorous results using floating-point arithmetic}.
+\emph{Acta Numer.} \textbf{19} (2010), 287--449.
+
+\bibitem{Lean4} L.~de~Moura and S.~Ullrich.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{The Lean~4 theorem prover and programming language}.
+In \emph{Automated Deduction -- CADE 28}, LNCS \textbf{12699}, Springer (2021), 625--635.
+
+\bibitem{Mathlib} The mathlib Community.
+\href{https://doi.org/10.1145/3372885.3373824}{The Lean mathematical library}.
+In \emph{Proc.\ 9th ACM SIGPLAN Int.\ Conf.\ on Certified Programs and Proofs (CPP '20)} (2020);
+\href{https://arxiv.org/abs/1910.09336}{arXiv:1910.09336}.
+\end{thebibliography}
+\end{document}

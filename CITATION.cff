@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying paper and identify the revision used for verification."
+title: "Minimal-Length Permutation-Invariant Qubit Codes at Distances Six and Eight: Exact Witnesses, Semidefinite Bounds, and Machine-Checked Proofs"
+type: software
+authors:
+  - family-names: Petkov
+    given-names: Samuil
+    affiliation: "Department of Physics, École normale supérieure, Université PSL, Paris, France"
+date-released: "2026-12-21"
+preferred-citation:
+  type: article
+  title: "Minimal-Length Permutation-Invariant Qubit Codes at Distances Six and Eight"
+  authors:
+    - family-names: Petkov
+      given-names: Samuil
+      affiliation: "Department of Physics, École normale supérieure, Université PSL, Paris, France"
+  year: 2026
